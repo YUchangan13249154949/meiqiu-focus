@@ -1,0 +1,12 @@
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp
+
+# Never commit local secret keys if placed in files
+.env
+.env.*

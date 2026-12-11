@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>黑化煤球事务所 · 专注番茄钟 · 待办与灵感手账</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-surface="paper" data-mode="focus">
+  <div class="page-shell">
+    <!-- ============ 极简纸墨顶栏（致敬参考视频右上细线导航） ============ -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="soot-logo" aria-hidden="true">
+          <span class="eye"></span>
+          <span class="eye"></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">黑化煤球事务所</span>
+          <span class="brand-meta" id="todayDateLabel">加载日期…</span>
+        </div>
+      </div>
+
+      <nav class="topnav" aria-label="工作台功能导航">
+        <button type="button" class="nav-link" id="topVoiceBtn" title="快捷键 V">
+          <span>🎙 语音闪记</span>
+        </button>
+        <button type="button" class="nav-link" id="openArchiveDrawerBtn">
+          <span>完成储存库</span>
+          <span class="nav-count" id="archiveNavCount">0</span>
+        </button>
+        <button type="button" class="nav-link" id="openWeeklyModalBtn">
+          <span>每周复盘</span>
+          <span class="nav-week-tag" id="currentWeekBadge">W50</span>
+        </button>
+        <button type="button" class="nav-link" id="openSyncModalBtn">
+          <span class="cloud-dot hidden" id="topCloudDot" aria-hidden="true"></span>
+          <span id="topSyncLabel">同步与AI</span>
+        </button>
+        <button type="button" class="nav-link" id="openPrefsPopoverBtn" aria-expanded="false">
+          <span>偏好设置</span>
+        </button>
+      </nav>
+
+      <!-- 平时隐藏的低频偏好浮层（收纳杂项，保持首屏极度清爽） -->
+      <div class="prefs-popover hidden" id="prefsPopover" role="dialog" aria-label="偏好设置">
+        <div class="prefs-row">
+          <span>界面底色</span>
+          <div class="seg-mini">
+            <button type="button" class="seg-btn active" data-surface-pick="paper">宣纸白</button>
+            <button type="button" class="seg-btn" data-surface-pick="ink">夜墨黑</button>
+          </div>
+        </div>
+        <div class="prefs-row">
+          <span>结束提示音</span>
+          <div class="prefs-inline-btns">
+            <button type="button" class="mini-line-btn" id="soundToggleBtn" aria-pressed="true">
+              <span id="soundToggleLabel">已开启</span>
+            </button>
+            <button type="button" class="mini-line-btn" id="testSoundBtn">试听 ▸</button>
+          </div>
+        </div>
+        <div class="prefs-row">
+          <span>浏览器通知</span>
+          <button type="button" class="mini-line-btn" id="notifyBtn">
+            <span id="notifyBtnLabel">点击开启</span>
+          </button>
+        </div>
+        <div class="prefs-row">
+          <span>专注后自动休息</span>
+          <label class="switch-label">
+            <input type="checkbox" id="autoBreakToggle" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ 第一视觉焦点：上方 Hero 舞台（大倒计时 + 会动/黑化的小煤球） ============ -->
+    <section class="hero-stage" aria-label="小煤球专注主舞台">
+      <!-- 舞台左侧：状态、大字计时器、主黑键、极简一行统计 -->
+      <div class="hero-left">
+        <div class="hero-eyebrow-row">
+          <div class="agent-state-tag" id="agentStateTag">
+            <span class="state-dot"></span>
+            <span id="timerStatusText">STANDBY // 软萌待命</span>
+          </div>
+
+          <div class="mode-links" role="tablist" aria-label="计时模式">
+            <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="focus">专注</button>
+            <span class="slash">/</span>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="shortBreak">短休</button>
+            <span class="slash">/</span>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="longBreak">长休</button>
+          </div>
+        </div>
+
+        <!-- 醒目像素极客感大倒计时 -->
+        <div class="hero-timer-block">
+          <div class="hero-brand-pixel" id="heroPixelHeading">SOOT // FOCUS</div>
+          <div class="time-row">
+            <div class="time-display" id="timeDisplay" title="点击可展开调整时长">25:00</div>
+            <button type="button" class="tune-duration-btn" id="toggleDurationDrawerBtn" aria-expanded="false">
+              <span>调整时长</span>
+              <span class="caret">▾</span>
+            </button>
+          </div>
+
+          <!-- 细线进度条 -->
+          <div class="linear-progress-track" aria-hidden="true">
+            <div class="linear-progress-fill" id="linearProgressFill"></div>
+          </div>
+
+          <!-- 按需展开的时长抽屉（平时完全隐藏，告别满屏输入框） -->
+          <div class="duration-drawer hidden" id="durationDrawer">
+            <div class="dur-drawer-row">
+              <span class="dur-lbl">专注预设</span>
+              <div class="preset-group">
+                <button type="button" class="preset-btn" data-minutes="15">15m</button>
+                <button type="button" class="preset-btn active" data-minutes="25">25m</button>
+                <button type="button" class="preset-btn" data-minutes="45">45m</button>
+                <button type="button" class="preset-btn" data-minutes="60">60m</button>
+              </div>
+              <label class="dur-input-lbl">
+                <span>自定义</span>
+                <input type="number" id="customFocusInput" min="1" max="180" value="25">
+                <span>分</span>
+              </label>
+            </div>
+            <div class="dur-drawer-row">
+              <label class="dur-input-lbl">
+                <span>短休</span>
+                <input type="number" id="shortBreakInput" min="1" max="60" value="5">
+                <span>分</span>
+              </label>
+              <label class="dur-input-lbl">
+                <span>长休</span>
+                <input type="number" id="longBreakInput" min="1" max="60" value="15">
+                <span>分</span>
+              </label>
+              <span class="cycle-hint" id="cycleHint">第 1 颗番茄</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 当前盯梢任务描述（参考视频等宽文案区） -->
+        <div class="mission-copy" id="activeTaskBar">
+          <p class="mission-desc">
+            小煤球平时在桌角打盹卖萌；开启专注后将<strong>黑化张开结界</strong>，替你死守当前任务：
+          </p>
+          <div class="active-mission-line">
+            <span class="mission-arrow">▸</span>
+            <span class="active-task-name" id="activeTaskName">未指派任务（点击下方待办交由煤球盯梢）</span>
+            <span class="active-task-actions hidden" id="activeTaskActions">
+              <button type="button" class="inline-act-btn done" id="completeActiveTaskBtn">[✓ 完成]</button>
+              <button type="button" class="inline-act-btn" id="unbindActiveTaskBtn">[解绑]</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- 主控操作行（复刻参考视频纯黑主按钮 + 右侧纯文字链） -->
+        <div class="hero-cta-row">
+          <button type="button" class="brutal-primary-btn" id="startPauseBtn">
+            <span id="playIcon">▶</span>
+            <span id="pauseIcon" class="hidden">❚❚</span>
+            <span id="startPauseLabel">开启黑化专注</span>
+          </button>
+
+          <button type="button" class="ghost-link-btn" id="resetBtn">重置计时 ↺</button>
+          <button type="button" class="ghost-link-btn" id="skipBtn">跳过阶段 ▸</button>
+        </div>
+
+        <!-- 左下角一行式极简等宽统计条（复刻参考视频 38k inboxes tamed — 9/10 purrs） -->
+        <div class="hero-stats-strip">
+          <span class="h-stat" id="focusStatHover" title="计时 0m · 任务 0m">
+            今日专注 <strong id="totalFocusValue">0 分钟</strong>
+            <em class="h-stat-breakdown" id="focusBreakdownBadge">(计时 0m · 任务 0m)</em>
+          </span>
+          <span class="h-sep">—</span>
+          <button type="button" class="h-stat-btn" id="statsOpenArchiveBtn" title="点击打开完成事项储存库">
+            完成待办 <strong id="completedTasksValue">0 / 0</strong>
+          </button>
+          <span class="h-sep">—</span>
+          <span class="h-stat">
+            吃掉番茄 <strong id="completedPomodorosValue">0 颗</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- 舞台右侧：水平扫描线背景 + 像素虚线气泡 + 会呼吸/黑化变身的小煤球 -->
+      <div class="hero-right">
+        <div class="scanline-backdrop" aria-hidden="true"></div>
+
+        <!-- 像素虚线对话气泡（带闪烁光标） -->
+        <div class="pixel-speech-bubble" id="sootSpeechBubble">
+          <span id="sootSpeechText">噗噜~ 我是小煤球！点左边黑键开启专注，我就变身黑化形态替你护法！</span><span class="blink-cursor" aria-hidden="true">▋</span>
+        </div>
+
+        <!-- 小煤球动态立绘舞台（点击可戳一戳互动） -->
+        <button type="button" class="mascot-stage" id="mascotStageBtn" title="戳一戳小煤球互动">
+          <div class="dark-aura" aria-hidden="true"></div>
+          <!-- 软萌正常态两帧 -->
+          <img src="assets/soot-normal-1.png" alt="软萌小煤球状态1" class="soot-sprite normal-f1 active-frame" id="spriteNormal1" draggable="false">
+          <img src="assets/soot-normal-2.png" alt="软萌小煤球状态2" class="soot-sprite normal-f2" id="spriteNormal2" draggable="false">
+          <!-- 黑化战斗态两帧 -->
+          <img src="assets/soot-dark-1.png" alt="黑化小煤球状态1" class="soot-sprite dark-f1" id="spriteDark1" draggable="false">
+          <img src="assets/soot-dark-2.png" alt="黑化小煤球状态2" class="soot-sprite dark-f2" id="spriteDark2" draggable="false">
+        </button>
+
+        <div class="mascot-caption" id="mascotCaption">点击小煤球可戳一戳 · 开启专注自动进入黑化高燃形态</div>
+      </div>
+    </section>
+
+    <!-- ============ 第二屏下方：清爽双栏工作区（左：今日待办 | 右：浅底纹手账与小想法） ============ -->
+    <main class="workspace-grid">
+      <!-- 左栏：01 / 今日待办清单 -->
+      <section class="work-col todo-col" aria-label="今日待办清单">
+        <div class="col-header">
+          <div class="col-title-wrap">
+            <span class="col-num">01</span>
+            <h2 class="col-title">今日待办清单</h2>
+          </div>
+
+          <div class="minimal-tabs" role="tablist" aria-label="筛选任务">
+            <button type="button" class="filter-tab active" data-filter="all">全部</button>
+            <button type="button" class="filter-tab" data-filter="active">待办</button>
+            <button type="button" class="filter-tab" data-filter="completed">已完</button>
+            <span class="v-div">|</span>
+            <button type="button" class="quiet-action" id="clearCompletedBtn" title="从今日列表收起已完成项（永久保留在完成储存库）">收起已完</button>
+          </div>
+        </div>
+
+        <!-- 极简细框待办输入行 -->
+        <form class="clean-task-form" id="addTaskForm">
+          <input
+            type="text"
+            id="newTaskTitle"
+            placeholder="+ 写下今日待办事项，回车添加…"
+            maxlength="140"
+            autocomplete="off"
+            required
+          >
+          <div class="clean-task-meta">
+            <label class="est-mini" title="预估专注分钟数（无计时直接勾选完成时按此计入总时长）">
+              <input type="number" id="newTaskEstimate" min="1" max="480" value="25" aria-label="预估专注分钟数">
+              <span>m</span>
+            </label>
+            <button type="button" class="icon-line-btn" id="todoMicBtn" title="语音添加待办">🎙</button>
+            <button type="submit" class="ink-sm-btn">添加</button>
+          </div>
+        </form>
+
+        <!-- 待办列表 -->
+        <ul class="task-list" id="taskList" aria-label="今日待办列表"></ul>
+
+        <!-- 极简空状态 -->
+        <div class="minimal-empty hidden" id="emptyState">
+          <p id="emptyStateText">今日待办为空</p>
+          <span id="emptyStateSubtext">输入一件今天最想推进的事，或点右下角「语音闪记」直接说出来</span>
+        </div>
+
+        <!-- 底部与完成储存库联动快捷条 -->
+        <div class="archive-peek-bar">
+          <span>📦 本周已永久归档 <strong id="weekDonePeekCount">0</strong> 项完成事项（共专注 <strong id="weekFocusPeekText">0 分钟</strong>）</span>
+          <button type="button" class="peek-link" id="peekOpenArchiveBtn">查看储存库与周总结 ▸</button>
+        </div>
+      </section>
+
+      <!-- 右栏：02 / 每日手账与小想法（浅一阶柔和点阵底纹区分） -->
+      <section class="work-col journal-col" aria-label="每日手账与小想法">
+        <div class="col-header">
+          <div class="col-title-wrap">
+            <span class="col-num">02</span>
+            <h2 class="col-title">每日手账与小想法</h2>
+          </div>
+
+          <div class="journal-meta-right">
+            <div class="mood-picker" id="moodPicker" role="group" aria-label="今日心情">
+              <button type="button" class="mood-btn" data-mood="🎨" title="灵感满满">🎨</button>
+              <button type="button" class="mood-btn" data-mood="🌿" title="专注充实">🌿</button>
+              <button type="button" class="mood-btn" data-mood="☀️" title="元气开心">☀️</button>
+              <button type="button" class="mood-btn" data-mood="☕" title="平静惬意">☕</button>
+              <button type="button" class="mood-btn" data-mood="🌙" title="温和休整">🌙</button>
+            </div>
+
+            <div class="date-stepper">
+              <button type="button" class="step-arrow" id="prevDayBtn" aria-label="前一天">‹</button>
+              <span class="date-txt" id="journalDateText">今天</span>
+              <button type="button" class="step-arrow" id="nextDayBtn" aria-label="后一天">›</button>
+              <button type="button" class="back-today-link hidden" id="backTodayBtn">回今天</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 极简手账记录框 -->
+        <form class="clean-journal-form" id="journalForm">
+          <div class="journal-form-top">
+            <div class="tag-text-tabs" role="radiogroup" aria-label="记录分类">
+              <button type="button" class="tag-chip active" data-tag="idea">💡 小想法</button>
+              <button type="button" class="tag-chip" data-tag="diary">📝 日记</button>
+              <button type="button" class="tag-chip" data-tag="win">✨ 小收获</button>
+              <button type="button" class="tag-chip" data-tag="log">📌 记录</button>
+            </div>
+
+            <button type="button" class="voice-text-btn" id="journalMicBtn">🎙 语音记灵感</button>
+          </div>
+
+          <textarea
+            id="journalInput"
+            rows="2"
+            placeholder="随手记下不经意的小灵感、建模笔记或今日碎碎念…（Ctrl + Enter 保存，随时可继续补充）"
+          ></textarea>
+
+          <div class="journal-form-foot">
+            <span class="form-hint" id="editingIndicator">自动汇总至每周复盘</span>
+            <div class="form-btns">
+              <button type="button" class="mini-line-btn hidden" id="cancelEditNoteBtn">取消</button>
+              <button type="submit" class="ink-sm-btn" id="saveNoteBtn">记下来</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 轻巧文字筛选条 -->
+        <div class="note-filter-row">
+          <div class="minimal-tabs">
+            <button type="button" class="note-filter active" data-note-filter="all">当日全部</button>
+            <button type="button" class="note-filter" data-note-filter="idea">想法</button>
+            <button type="button" class="note-filter" data-note-filter="diary">日记</button>
+            <button type="button" class="note-filter" data-note-filter="win">收获</button>
+            <button type="button" class="note-filter" data-note-filter="week_all">本周全部</button>
+          </div>
+          <button type="button" class="peek-link" id="openWeeklyFromJournalBtn">本周复盘 ▸</button>
+        </div>
+
+        <!-- 手账卡片流 -->
+        <div class="journal-stream" id="journalStream" aria-label="手账记录列表"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 右下角跨端极简墨黑悬浮语音按钮 -->
+  <button type="button" class="floating-voice-fab" id="floatingVoiceFab" title="语音闪记：自动转录并归入待办或小想法（快捷键 V）">
+    <span class="fab-mic">🎙</span>
+    <span>语音闪记</span>
+  </button>
+
+  <!-- ============ 右侧滑出抽屉：📦 完成事项储存库 & 本周概览 ============ -->
+  <div class="drawer-backdrop hidden" id="archiveDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="archiveDrawerTitle">
+    <aside class="archive-drawer">
+      <header class="drawer-header">
+        <div>
+          <div class="eyebrow-mono">COMPLETED ARCHIVE</div>
+          <h2 class="drawer-title" id="archiveDrawerTitle">完成事项储存库</h2>
+        </div>
+        <div class="drawer-head-right">
+          <div class="seg-mini">
+            <button type="button" class="mini-tab active" data-archive-scope="week">本周</button>
+            <button type="button" class="mini-tab" data-archive-scope="all">全部历史</button>
+          </div>
+          <button type="button" class="close-x-btn" id="closeArchiveDrawerBtn" aria-label="关闭储存库">✕</button>
+        </div>
+      </header>
+
+      <div class="drawer-body">
+        <!-- 本周大总结概览卡 -->
+        <div class="weekly-mini-card">
+          <div class="weekly-mini-top">
+            <div>
+              <div class="eyebrow-mono">THIS WEEK SUMMARY</div>
+              <div class="weekly-mini-stats">
+                专注 <strong id="weekTotalFocusText">0 分钟</strong>
+                <span>·</span>
+                完成 <strong id="weekDoneCountText">0项</strong>
+                <span>·</span>
+                记录 <strong id="weekNotesCountText">0条</strong>
+              </div>
+            </div>
+            <button type="button" class="ink-sm-btn" id="openWeeklyFromArchiveBtn">展开每周复盘 ▸</button>
+          </div>
+          <div class="week-mini-bars" id="weekMiniBars"></div>
+        </div>
+
+        <!-- 按日分组归档时间线 -->
+        <div class="archive-timeline" id="archiveTimeline"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ 语音闪记弹窗 ============ -->
+  <div class="modal-backdrop hidden" id="voiceModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="clean-modal voice-modal">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-mono" id="voiceEngineBadge">VOICE CAPTURE</span>
+          <h3 class="modal-title" id="voiceModalTitle">语音闪记 · 自动分类入库</h3>
+        </div>
+        <button type="button" class="close-x-btn" id="closeVoiceModalBtn" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="voice-wave-stage" id="voiceWaveStage">
+        <button type="button" class="mic-pulse-btn" id="micRecordToggleBtn" aria-label="开始或停止说话">
+          <span class="mic-ring ring-a"></span>
+          <span class="mic-ring ring-b"></span>
+          <span class="mic-glyph">🎙</span>
+        </button>
+        <p class="voice-state-text" id="voiceStateText">点击开始说话，小煤球会自动帮你分拣到「待办」或「小想法」</p>
+      </div>
+
+      <textarea
+        id="voiceTranscriptInput"
+        class="clean-textarea"
+        rows="3"
+        placeholder="语音实时转写区（也可直接输入或使用手机键盘语音，如：“记得下午把水豚马克杯建模做完大概45分钟” 或 “突然想到杯把可以做成小煤球形状”）…"
+      ></textarea>
+
+      <div class="modal-foot">
+        <span class="form-hint">含“记得/要做/分钟”等自动入待办，其余灵感自动入小想法</span>
+        <div class="form-btns">
+          <button type="button" class="mini-line-btn" id="forceSaveIdeaBtn">存小想法</button>
+          <button type="button" class="mini-line-btn" id="forceSaveTodoBtn">存待办</button>
+          <button type="button" class="ink-sm-btn" id="smartOrganizeBtn">自动识别入库 ▸</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 手机/电脑跨端同步与 AI 语音配置弹窗 ============ -->
+  <div class="modal-backdrop hidden" id="syncModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="clean-modal sync-modal">
+      <header class="modal-head">
+        <div>
+          <div class="eyebrow-mono">SYNC &amp; AI ENGINE</div>
+          <h2 class="modal-title" id="syncModalTitle">手机 / 电脑同步与 AI 语音增强</h2>
+        </div>
+        <button type="button" class="close-x-btn" id="closeSyncModalBtn" aria-label="关闭">✕</button>
+      </header>
+
+      <div class="sync-modal-body">
+        <!-- 板块1：GitHub 云端自动同步（换设备/手机实时读写） -->
+        <div class="sync-block gh-sync-block">
+          <div class="block-head-between">
+            <h3 class="block-title">☁️ GitHub 云端自动同步（换电脑 / 手机实时同步）</h3>
+            <span class="eyebrow-mono" id="ghSyncStatusBadge">未连接</span>
+          </div>
+          <p class="block-desc">
+            连接后，每次增删改待办、手账或完成番茄钟都会<strong>自动静默同步至 GitHub 云端</strong>；在手机或另一台电脑打开网页填入同一 Token，即可自动拉取并随时更改（Token 仅保存在本机浏览器）。
+          </p>
+
+          <div class="gh-mode-row">
+            <span class="gh-lbl">存储方式</span>
+            <div class="seg-mini" role="tablist" aria-label="GitHub 同步存储模式">
+              <button type="button" class="seg-btn active" data-gh-mode="gist">私密 Gist 账本（推荐·防隐私泄露）</button>
+              <button type="button" class="seg-btn" data-gh-mode="repo">指定仓库文件</button>
+            </div>
+          </div>
+
+          <div class="gh-fields">
+            <div class="api-key-row">
+              <input type="password" id="ghTokenInput" placeholder="粘贴 GitHub Token（Classic 勾选 gist 权限，或仓库 Contents 读写权限）" autocomplete="off">
+            </div>
+
+            <div class="api-key-row" id="ghGistRow">
+              <input type="text" id="ghGistIdInput" placeholder="Gist ID（留空即可！系统会自动查找已有账本或新建私密账本）" autocomplete="off">
+            </div>
+
+            <div class="api-key-row hidden" id="ghRepoRow">
+              <input type="text" id="ghRepoPathInput" placeholder="目标仓库：用户名/仓库名（例如 YUchangan13249154949/soot-focus）" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="sync-btn-row">
+            <button type="button" class="ink-sm-btn" id="ghConnectSyncBtn">连接并立即同步 ↻</button>
+            <button type="button" class="mini-line-btn" id="ghPullNowBtn">从云端拉取 ↓</button>
+            <button type="button" class="mini-line-btn" id="ghPushNowBtn">推送到云端 ↑</button>
+            <button type="button" class="mini-line-btn" id="ghDisconnectBtn">断开本机连接</button>
+          </div>
+
+          <div class="gh-sync-meta" id="ghLastSyncInfo">
+            提示：GitHub 右上角头像 → Settings → Developer settings → Personal access tokens → Tokens (classic) → 勾选 <code>gist</code> 生成即可。
+          </div>
+        </div>
+
+        <!-- 板块2：离线同步码 / JSON 备份 -->
+        <div class="sync-block">
+          <h3 class="block-title">📲 离线同步码与本地备份</h3>
+          <p class="block-desc">
+            支持复制<strong>跨端同步码</strong>（发到微信/备忘录粘贴合并）或导出 <code>.json</code> 备份文件，无损合并两台设备的待办、完成储存库、每日手账与周复盘。
+          </p>
+          <div class="sync-btn-row">
+            <button type="button" class="ink-sm-btn" id="copySyncCodeBtn">复制跨端同步码</button>
+            <button type="button" class="mini-line-btn" id="exportJsonBtn">导出备份 .json</button>
+            <label class="mini-line-btn" for="importJsonFileInput" style="cursor:pointer;">
+              导入备份 .json
+              <input type="file" id="importJsonFileInput" accept=".json,application/json" class="hidden">
+            </label>
+          </div>
+          <div class="sync-code-box">
+            <textarea id="syncCodeInput" class="clean-textarea" rows="2" placeholder="在此粘贴另一台设备复制的同步码，点击右侧按钮合并数据…"></textarea>
+            <button type="button" class="ink-sm-btn" id="applySyncCodeBtn">合并同步码</button>
+          </div>
+        </div>
+
+        <div class="sync-block">
+          <div class="block-head-between">
+            <h3 class="block-title">🎙 Gemini AI 语音深度转录与拆分（可选）</h3>
+            <span class="eyebrow-mono" id="aiStatusBadge">免费本地模式</span>
+          </div>
+          <p class="block-desc">
+            默认免费使用浏览器原生语音识别与本地智能分流。填入 Gemini API Key 后将启用 <code>gemini-3.5-flash-lite</code> 高清音频理解与一段话自动拆分多条待办/小想法（Key 仅保存在本地）。
+          </p>
+          <div class="api-key-row">
+            <input type="password" id="geminiApiKeyInput" placeholder="粘贴 Gemini API Key (AIza...)" autocomplete="off">
+            <button type="button" class="ink-sm-btn" id="saveApiKeyBtn">保存</button>
+            <button type="button" class="mini-line-btn" id="clearApiKeyBtn">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 每周大总结与复盘看板弹窗 ============ -->
+  <div class="modal-backdrop hidden" id="weeklyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="weeklyModalTitle">
+    <div class="clean-modal weekly-modal">
+      <header class="modal-head">
+        <div>
+          <div class="eyebrow-mono">WEEKLY REVIEW &amp; SUMMARY</div>
+          <h2 class="modal-title" id="weeklyModalTitle">黑化煤球事务所 · 每周大总结与复盘</h2>
+        </div>
+
+        <div class="weekly-head-actions">
+          <div class="date-stepper">
+            <button type="button" class="step-arrow" id="prevWeekBtn" title="上一周">‹</button>
+            <span class="date-txt" id="modalWeekRangeLabel">本周</span>
+            <button type="button" class="step-arrow" id="nextWeekBtn" title="下一周">›</button>
+            <button type="button" class="back-today-link hidden" id="currentWeekJumpBtn">回本周</button>
+          </div>
+          <button type="button" class="mini-line-btn" id="exportWeeklyMdBtn">导出周报 .md</button>
+          <button type="button" class="close-x-btn" id="closeWeeklyModalBtn" aria-label="关闭">✕</button>
+        </div>
+      </header>
+
+      <div class="weekly-modal-body">
+        <div class="weekly-overview-row">
+          <div class="weekly-metrics">
+            <div class="w-metric-card primary">
+              <span class="w-metric-label">本周累计专注</span>
+              <strong class="w-metric-val" id="modalWeekFocus">0 分钟</strong>
+            </div>
+            <div class="w-metric-card">
+              <span class="w-metric-label">完成事项总数</span>
+              <strong class="w-metric-val" id="modalWeekTasks">0 项</strong>
+            </div>
+            <div class="w-metric-card">
+              <span class="w-metric-label">吃掉番茄数</span>
+              <strong class="w-metric-val" id="modalWeekPomos">0 颗</strong>
+            </div>
+            <div class="w-metric-card">
+              <span class="w-metric-label">手账与小想法</span>
+              <strong class="w-metric-val" id="modalWeekNotes">0 条</strong>
+            </div>
+          </div>
+
+          <div class="weekly-chart-box">
+            <div class="weekly-chart-title">周一至周日专注能量分布</div>
+            <div class="weekly-chart-bars" id="modalWeekChart"></div>
+          </div>
+        </div>
+
+        <div class="weekly-columns">
+          <div class="weekly-col-card">
+            <h3 class="weekly-col-title">01 / 本周完成事项汇总</h3>
+            <div class="weekly-scroll-area" id="modalCompletedList"></div>
+          </div>
+
+          <div class="weekly-col-card">
+            <h3 class="weekly-col-title">02 / 本周日记与小想法汇总</h3>
+            <div class="weekly-scroll-area" id="modalJournalList"></div>
+          </div>
+
+          <div class="weekly-col-card">
+            <div class="block-head-between">
+              <h3 class="weekly-col-title">03 / 每周复盘心得</h3>
+              <span class="eyebrow-mono" id="reviewSaveStatus">自动保存</span>
+            </div>
+            <div class="reflection-fields">
+              <label class="reflection-field">
+                <span>🌟 本周收获与高光时刻</span>
+                <textarea id="reviewHighlights" rows="3" placeholder="这周做成了哪些开心的事？"></textarea>
+              </label>
+              <label class="reflection-field">
+                <span>🤔 复盘反思与改进</span>
+                <textarea id="reviewReflections" rows="3" placeholder="遇到了什么卡点？下周节奏怎么调？"></textarea>
+              </label>
+              <label class="reflection-field">
+                <span>🎯 下周核心目标</span>
+                <textarea id="reviewNextWeek" rows="3" placeholder="下周最想让小煤球盯梢完成哪几件事？"></textarea>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 温和提示条容器 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
